@@ -33,10 +33,14 @@ int main(void) {
     
     // Initialize CAN with receive callback
     stm32g4_can_init(&hfdcan1, my_recive_callback); 
-
     
+    HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(LED2_GPIO_Port, LED2_Pin, GPIO_PIN_SET);
+
     while (1) {
-         SPI_SendCommand(0x63);
+        // blinky_flick_delay_L12();
+
+        //  SPI_SendCommand(0x63);
       
         // blinky_flick();
         // HAL_Delay(10);
