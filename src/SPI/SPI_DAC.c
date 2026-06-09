@@ -9,26 +9,24 @@ void SPI_DAC_INIT(void)
 }
 
 
-void SPI_DAC_SET_VALUE(uint16_t value) // 16-bit value DAC will receive to output voltage corresponding to this value
+void SPI_DAC_WRITE(uint8_t command, uint16_t value) // 16-bit value DAC will receive to output voltage corresponding to this value
 {
-    uint16_t command; //blank command set up to store # (unsignedinteger16bits)
+    //keep only lowest 4 bits
+    command &= 0x0F;
 
-    // Limit to 12 bits
-    value &= 0x0FFF; 
+    //keep only lowest 12 bits -- MCP4921 is a 12-bit dac anyway
+    value &= 0x0FFF;
 
-    // Build command word
-    command = //build 16-bit note --> [4 instruction bits][12 data bits]
-        // four configuration bits (instructions bits) from datasheet 0111____________
-        (0 << 15) |   // write command
-        (1 << 14) |   // buffered
-        (1 << 13) |   // gain = 1x
-        (1 << 12) |   // active mode
-        value; //fill remaining 12 spaces with data bits
+    //build full 16bit word
+    // replaces command that was hardcoded
+    uint16_t word = 
+        ((uint16_t)command << 12) |
+        value;
 
-    // dac wants 16, but function (SPI_SendCommand) sends 8 at a time --> split 16 into 8
-    uint8_t upper_byte = (command >> 8) & 0xFF; //take first 8 bits
-    uint8_t lower_byte = command & 0xFF; //take second 8bits
-    
+    //split into two bytes
+    uint8_t upper_byte = (word >> 8) & 0xFF;
+    uint8_t lower_byte = word & 0xFF;
+
 
     PULL_DAC_CS_LOW(); // communicating with DAC
 
